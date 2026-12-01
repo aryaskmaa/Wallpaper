@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pegboard Workspace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Newsreader:ital,wght@0,400;1,400&display=swap">
+<style>
+/* ===== PENGATURAN POSISI SLOT FOLDER ===== */
+:root{
+  --slot-x:28px; --slot-y:24px; --slot-w:118px; --slot-h:136px;
+  --board:#23262a; --hole:#14161a; --ink:#e8e4da; --dim:#8c9097;
+  --amber:#e0a458; --sage:#8fb39a; --card:#2c3035; --line:#3a4047;
+}
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0f1113;font-family:"Bricolage Grotesque","Segoe UI",sans-serif;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
+  background:radial-gradient(circle,var(--hole) 0 5px,transparent 6px) 0 0/40px 40px,radial-gradient(ellipse at 40% 20%,#2a2e33,#1d2024 70%)}
+.panel{position:absolute;background:var(--card);border-radius:18px;padding:26px;box-shadow:0 12px 0 -6px #0003,0 2px 0 #ffffff0d inset;overflow:hidden}
+.panel h3{font-size:20px;font-weight:600;margin-bottom:12px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* 1. Zona ikon */
+#zone{position:absolute;left:0;top:0;width:296px;height:1080px;background:#0e1012ee;border-right:2px solid #000}
+.slot{position:absolute;width:var(--slot-w);height:var(--slot-h);border:2px dashed #3d4349;border-radius:14px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:13px;color:#565c63}
+
+/* 2. Jam */
+#clock{left:326px;top:30px;width:460px;height:190px;padding:22px 26px}
+#time{font-family:Newsreader,Georgia,serif;font-size:104px;line-height:1;letter-spacing:-2px}
+#date{margin-top:6px;font-size:22px;color:var(--dim)}
+
+/* 3. To-do */
+#todo{left:326px;top:240px;width:460px;height:620px;display:flex;flex-direction:column}
+#tin{width:100%;background:#1f2327;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:18px;color:var(--ink);margin-bottom:10px}
+#tl{overflow-y:auto;flex:1;scrollbar-width:thin}
+.t{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line);font-size:19px;cursor:pointer}
+.box{flex:none;width:22px;height:22px;border:2px solid var(--dim);border-radius:6px;display:grid;place-items:center;font-size:15px;color:#17201a}
+.t.done{color:var(--dim);text-decoration:line-through}
+.t.done .box{background:var(--sage);border-color:var(--sage)}
+.t span{flex:1}
+.x{background:none;border:none;color:var(--dim);font-size:20px;padding:0 4px;opacity:.6}
+.x:hover{opacity:1;color:var(--amber)}
+
+/* 7. Jurnal */
+#jbtn{left:326px;top:880px;width:460px;height:150px;display:flex;align-items:center;gap:22px;cursor:pointer;border:none;text-align:left;font:inherit}
+#jbtn .bk{width:64px;height:88px;border-radius:4px 10px 10px 4px;background:var(--amber);box-shadow:inset 8px 0 0 #0003;flex:none}
+#jbtn b{display:block;font-family:Newsreader,Georgia,serif;font-size:32px;font-weight:400}
+#jbtn small{color:var(--dim);font-size:16px}
+
+/* 6. Pomodoro */
+#pomo{left:816px;top:30px;width:470px;height:560px;display:flex;flex-direction:column;align-items:center}
+#modes{display:flex;gap:8px}
+.chip{border:1px solid #565c63;background:none;color:var(--dim);font-size:15px;padding:7px 14px;border-radius:99px}
+.chip.on{background:var(--amber);border-color:var(--amber);color:#1b1c1e;font-weight:600}
+#dial{position:relative;width:290px;height:290px;margin:30px 0 24px}
+#dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+#ring{transition:stroke-dashoffset .4s linear}
+#left{position:absolute;inset:0;display:grid;place-items:center;font-family:Newsreader,Georgia,serif;font-size:74px}
+#ctl{display:flex;gap:12px}
+.btn{font-size:18px;font-weight:600;padding:12px 26px;border-radius:12px;border:none;background:#3a4047}
+.btn.main{background:var(--sage);color:#17201a}
+
+/* 8. Progres */
+#prog{left:816px;top:610px;width:470px;height:250px}
+#pg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:20px}
+#pg div{background:#23272b;border-radius:12px;padding:20px 6px}
+#pg b{display:block;font-family:Newsreader,Georgia,serif;font-size:54px;font-weight:400;line-height:1}
+#pg small{color:var(--dim);font-size:15px;display:block;margin-top:8px}
+
+/* 4. Sticky */
+#sadd{left:1180px;top:870px;width:106px;height:170px;padding:8px;display:grid;place-items:center;border:2px dashed #565c63;background:none;font-size:18px;border-radius:18px;box-shadow:none}
+.sslot{position:absolute;width:170px;height:170px;border:2px dashed #565c63;border-radius:6px;display:grid;place-items:center;font-size:14px;color:#565c63}
+#sadd:hover{border-color:var(--amber);color:var(--amber)}
+.note{position:absolute;width:170px;height:170px;border-radius:3px;padding:30px 14px 12px;box-shadow:0 10px 18px #0006;color:#25211a;z-index:5}
+.note textarea{width:100%;height:100%;background:none;border:none;resize:none;font:inherit;font-size:18px;line-height:1.35;color:#25211a;outline:none}
+.tape{position:absolute;top:-12px;left:50%;width:84px;height:26px;margin-left:-42px;background:#e8e4dacc;cursor:grab;touch-action:none}
+.note .nx{position:absolute;right:6px;top:8px;background:none;border:none;color:#25211a99;font-size:18px}
+
+/* 5. Kalender + agenda */
+#cal{left:1316px;top:30px;width:574px;height:470px}
+#cal h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:38px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline}
+#cal h2 span{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;color:var(--dim)}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dow{font-size:14px;color:var(--dim);padding-bottom:4px}
+.d{height:56px;display:grid;place-items:center;border-radius:10px;font-size:19px;position:relative}
+.d.out{color:#5c6168}
+.d.today{background:var(--amber);color:#1b1c1e;font-weight:800}
+.d.ev::after{content:"";position:absolute;bottom:7px;width:6px;height:6px;border-radius:50%;background:var(--sage)}
+.d.today.ev::after{background:#1b1c1e}
+#agenda{left:1316px;top:520px;width:574px;height:510px}
+.dh{font-size:15px;color:var(--amber);margin:12px 0 4px;font-weight:600}
+.er{display:flex;gap:14px;padding:7px 0;border-top:1px solid var(--line);font-size:17px}
+.er b{width:66px;color:var(--dim);font-weight:400;flex:none}
+#empty{color:var(--dim);font-size:16px;line-height:1.5}
+
+/* Jurnal modal */
+#jm{position:absolute;inset:0;background:#000a;display:none;place-items:center;z-index:50}
+#jm.open{display:grid}
+#jbox{width:760px;height:800px;background:#e9e3d3;color:#2a2620;border-radius:8px 18px 18px 8px;box-shadow:inset 14px 0 0 #0002,0 30px 60px #000a;padding:44px 52px;display:flex;flex-direction:column}
+#jhead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#jhead h2{flex:1;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:34px}
+#jhead button{background:#2a26201a;border:none;color:#2a2620;border-radius:8px;padding:8px 14px;font-size:18px}
+#jtext{flex:1;background:none;border:none;resize:none;font-family:Newsreader,Georgia,serif;font-size:24px;line-height:1.6;color:#2a2620;outline:none;
+  background-image:repeating-linear-gradient(transparent 0 37px,#2a262022 37px 38px);background-attachment:local}
+#jfoot{font-size:14px;color:#6b6456;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="zone"></div>
+
+  <section class="panel" id="clock"><div id="time">00:00</div><div id="date"></div></section>
+
+  <section class="panel" id="todo"><h3>Tugas</h3>
+    <input id="tin" placeholder="Ketik tugas, lalu tekan Enter" autocomplete="off">
+    <div id="tl"></div></section>
+
+  <button class="panel" id="jbtn"><div class="bk"></div><div><b>Jurnal harian</b><small id="jsub">Buka halaman hari ini</small></div></button>
+
+  <section class="panel" id="pomo" aria-label="Pomodoro">
+    <div id="modes">
+      <button class="chip on" data-m="focus">Fokus</button>
+      <button class="chip" data-m="short">Rehat</button>
+      <button class="chip" data-m="long">Rehat panjang</button>
+    </div>
+    <div id="dial"><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="136" fill="none" stroke="#3a4047" stroke-width="14"/>
+      <circle id="ring" cx="150" cy="150" r="136" fill="none" stroke="#e0a458" stroke-width="14" stroke-linecap="round"/></svg>
+      <div id="left">25:00</div></div>
+    <div id="ctl"><button class="btn main" id="go">Mulai</button><button class="btn" id="reset">Atur ulang</button></div>
+  </section>
+
+  <section class="panel" id="prog"><h3>Progres hari ini</h3>
+    <div id="pg"><div><b id="p1">0</b><small>sesi fokus</small></div><div><b id="p2">0</b><small>menit fokus</small></div><div><b id="p3">0</b><small>tugas beres</small></div></div></section>
+
+  <button class="panel" id="sadd">+ Sticky</button>
+
+  <section class="panel" id="cal"><h2><div id="mname"></div><span id="sync">Belum terhubung</span></h2><div id="grid"></div></section>
+  <section class="panel" id="agenda"><h3>Agenda 7 hari ke depan</h3><div id="list"></div></section>
+
+  <div id="jm"><div id="jbox">
+    <div id="jhead"><button id="jp" aria-label="Hari sebelumnya">‹</button><h2 id="jd"></h2><button id="jn" aria-label="Hari berikutnya">›</button><button id="jc">Tutup</button></div>
+    <textarea id="jtext" placeholder="Apa yang terjadi hari ini? Apa yang kamu syukuri?"></textarea>
+    <div id="jfoot">Tersimpan otomatis.</div></div></div>
+</div>
+
+<script>
+/* ===== PENGATURAN ===== */
+const CONFIG={
+  FOLDERS:["Kuliah/Kerja","Project","Finance","Inspirasi","Arsip","Lainnya"],
+  SLOT_COLS:2, SLOT_COUNT:14,
+  CAL_URL:"",                      // URL Apps Script (atau pakai ?cal=URL di alamat wallpaper)
+  ICS_URL:"",                       // tempel "Secret address in iCal format" dari Google Calendar
+  DURATIONS:{focus:25,short:5,long:15}, LONG_EVERY:4
+};
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
+const dayKey=d=>d.toLocaleDateString("sv");
+let S={todos:[],notes:[],stats:{day:"",sessions:0,min:0},journal:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("pw")||"{}"));}catch(e){}
+const save=()=>{try{localStorage.setItem("pw",JSON.stringify(S));}catch(e){}};
+
+/* skala stage */
+let scale=1;
+function fit(){scale=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform="scale("+scale+")";}
+addEventListener("resize",fit);fit();
+
+/* 1. Zona ikon */
+for(let i=0;i<CONFIG.SLOT_COUNT;i++){
+  const d=document.createElement("div");d.className="slot";d.textContent=CONFIG.FOLDERS[i]||"";
+  d.style.left=`calc(var(--slot-x) + ${i%CONFIG.SLOT_COLS} * var(--slot-w))`;
+  d.style.top=`calc(var(--slot-y) + ${Math.floor(i/CONFIG.SLOT_COLS)} * var(--slot-h))`;
+  $("zone").appendChild(d);
+}
+
+/* 2. Jam */
+function tick(){const n=new Date();$("time").textContent=pad(n.getHours())+":"+pad(n.getMinutes());
+  $("date").textContent=n.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+tick();setInterval(tick,5000);
+
+/* 3. To-do */
+function drawTodos(){
+  const l=$("tl");l.innerHTML="";
+  S.todos.forEach((t,i)=>{
+    const r=document.createElement("div");r.className="t"+(t.doneOn?" done":"");
+    r.innerHTML='<div class="box">'+(t.doneOn?"✓":"")+'</div><span></span><button class="x" aria-label="Hapus">×</button>';
+    r.children[1].textContent=t.t;
+    r.onclick=()=>{t.doneOn=t.doneOn?"":dayKey(new Date());save();drawTodos();drawProg();};
+    r.children[2].onclick=e=>{e.stopPropagation();S.todos.splice(i,1);save();drawTodos();drawProg();};
+    l.appendChild(r);
+  });
+}
+$("tin").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&$("tin").value.trim()){S.todos.unshift({t:$("tin").value.trim(),doneOn:""});$("tin").value="";save();drawTodos();}
+});
+
+/* 8. Progres */
+function drawProg(){
+  const k=dayKey(new Date());
+  if(S.stats.day!==k){S.stats={day:k,sessions:0,min:0};save();}
+  $("p1").textContent=S.stats.sessions;$("p2").textContent=S.stats.min;
+  $("p3").textContent=S.todos.filter(t=>t.doneOn===k).length;
+}
+
+/* 6. Pomodoro */
+const C=2*Math.PI*136;$("ring").style.strokeDasharray=C;
+let mode="focus",total=CONFIG.DURATIONS.focus*60,remain=total,timer=null,endAt=0;
+function render(){
+  $("left").textContent=pad(Math.floor(remain/60))+":"+pad(remain%60);
+  $("ring").style.strokeDashoffset=C*(1-remain/total);
+  $("go").textContent=timer?"Jeda":"Mulai";
+}
+function setMode(m){clearInterval(timer);timer=null;mode=m;total=remain=CONFIG.DURATIONS[m]*60;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.m===m));render();}
+function beep(){try{const a=new AudioContext();[660,880,660].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();
+  o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start(a.currentTime+i*.3);o.stop(a.currentTime+i*.3+.22);});}catch(e){}}
+function finish(){
+  clearInterval(timer);timer=null;beep();
+  if(mode==="focus"){drawProg();S.stats.sessions++;S.stats.min+=CONFIG.DURATIONS.focus;save();drawProg();
+    setMode(S.stats.sessions%CONFIG.LONG_EVERY===0?"long":"short");}
+  else setMode("focus");
+}
+$("go").onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;render();return;}
+  endAt=Date.now()+remain*1000;
+  timer=setInterval(()=>{remain=Math.max(0,Math.round((endAt-Date.now())/1000));render();if(remain<=0)finish();},500);render();
+};
+$("reset").onclick=()=>setMode(mode);
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>setMode(c.dataset.m));
+
+/* 4. Sticky notes */
+const COLORS=["#e8c872","#9fc3a8","#d9a5a0","#a6b8d4"];
+function addNote(n){
+  const d=document.createElement("div");d.className="note";
+  d.style.cssText+=`left:${n.x}px;top:${n.y}px;background:${n.c};transform:rotate(${n.r}deg)`;
+  d.innerHTML='<div class="tape"></div><button class="nx" aria-label="Hapus sticky">×</button><textarea placeholder="Tulis sesuatu…"></textarea>';
+  const ta=d.querySelector("textarea");ta.value=n.txt;ta.oninput=()=>{n.txt=ta.value;save();};
+  d.querySelector(".nx").onclick=()=>{S.notes=S.notes.filter(x=>x!==n);d.remove();save();};
+  const tape=d.querySelector(".tape");
+  tape.onpointerdown=e=>{
+    tape.setPointerCapture(e.pointerId);tape.style.cursor="grabbing";
+    const sx=e.clientX,sy=e.clientY,ox=n.x,oy=n.y;
+    tape.onpointermove=m=>{n.x=Math.max(0,Math.min(1750,ox+(m.clientX-sx)/scale));n.y=Math.max(0,Math.min(910,oy+(m.clientY-sy)/scale));
+      d.style.left=n.x+"px";d.style.top=n.y+"px";};
+    tape.onpointerup=()=>{tape.onpointermove=null;tape.style.cursor="grab";
+      const s=SLOTS.find(s=>Math.hypot(s.x-n.x,s.y-n.y)<110);if(s){n.x=s.x;n.y=s.y;d.style.left=n.x+"px";d.style.top=n.y+"px";}save();};
+  };
+  $("stage").appendChild(d);
+}
+const SLOTS=[{x:816,y:870},{x:998,y:870}];
+SLOTS.forEach(s=>{const e=document.createElement("div");e.className="sslot";e.textContent="Slot sticky";e.style.left=s.x+"px";e.style.top=s.y+"px";$("stage").appendChild(e);});
+S.notes.forEach(addNote);
+$("sadd").onclick=()=>{const fs=SLOTS.find(s=>!S.notes.some(o=>Math.abs(o.x-s.x)<20&&Math.abs(o.y-s.y)<20));const n={x:fs?fs.x:830+Math.random()*200,y:fs?fs.y:640+Math.random()*60,c:COLORS[S.notes.length%4],r:(Math.random()*6-3).toFixed(1),txt:""};
+  S.notes.push(n);save();addNote(n);};
+
+/* 7. Jurnal */
+let jd=new Date();
+function showJ(){$("jd").textContent=jd.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("jtext").value=S.journal[dayKey(jd)]||"";}
+$("jbtn").onclick=()=>{jd=new Date();showJ();$("jm").classList.add("open");$("jtext").focus();};
+$("jc").onclick=()=>{$("jm").classList.remove("open");jsub();};
+$("jm").onclick=e=>{if(e.target===$("jm"))$("jc").onclick();};
+$("jp").onclick=()=>{jd=new Date(jd.getTime()-864e5);showJ();};
+$("jn").onclick=()=>{jd=new Date(jd.getTime()+864e5);showJ();};
+$("jtext").oninput=()=>{S.journal[dayKey(jd)]=$("jtext").value;save();};
+function jsub(){$("jsub").textContent=S.journal[dayKey(new Date())]?"Hari ini sudah ada catatan":"Buka halaman hari ini";}
+
+/* 5. Kalender + agenda */
+let events=[];
+function parseICS(t){
+  const out=[];t=t.replace(/\r?\n[ \t]/g,"");
+  t.split("BEGIN:VEVENT").slice(1).forEach(b=>{
+    const g=k=>{const m=b.match(new RegExp("^"+k+"[^:\\n]*:(.*)$","m"));return m?m[1].trim():""};
+    const s=g("DTSTART"),m=s.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);if(!m)return;
+    const dt=m[4]?(/Z$/.test(s)?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3]);
+    out.push({date:dt,allDay:!m[4],title:g("SUMMARY")||"(tanpa judul)"});
+  });return out;
+}
+const same=(a,b)=>dayKey(a)===dayKey(b);
+function drawCal(){
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),g=$("grid");g.innerHTML="";
+  $("mname").textContent=now.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  ["Sen","Sel","Rab","Kam","Jum","Sab","Min"].forEach(d=>{const e=document.createElement("div");e.className="dow";e.textContent=d;g.appendChild(e);});
+  const first=(new Date(y,mo,1).getDay()+6)%7;
+  for(let i=0;i<42;i++){
+    const d=new Date(y,mo,1-first+i);if(i>=35&&d.getMonth()!==mo)break;
+    const e=document.createElement("div");
+    e.className="d"+(d.getMonth()!==mo?" out":"")+(same(d,now)?" today":"")+(events.some(v=>same(v.date,d))?" ev":"");
+    e.textContent=d.getDate();g.appendChild(e);
+  }
+  const l=$("list");l.innerHTML="";let shown=0;
+  for(let i=0;i<7&&shown<9;i++){
+    const d=new Date(y,now.getMonth(),now.getDate()+i);
+    const ev=events.filter(v=>same(v.date,d)).sort((a,b)=>a.date-b.date);if(!ev.length)continue;
+    const h=document.createElement("div");h.className="dh";
+    h.textContent=i===0?"Hari ini":i===1?"Besok":d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"});l.appendChild(h);
+    ev.forEach(v=>{if(shown>=9)return;shown++;const r=document.createElement("div");r.className="er";
+      r.innerHTML="<b>"+(v.allDay?"Seharian":pad(v.date.getHours())+":"+pad(v.date.getMinutes()))+"</b><span></span>";
+      r.lastChild.textContent=v.title;l.appendChild(r);});
+  }
+  if(!shown)l.innerHTML='<div id="empty">'+((CONFIG.ICS_URL||calURL())?"Tidak ada agenda 7 hari ke depan.":"Kalender belum terhubung ke Google Calendar.")+"</div>";
+}
+function calURL(){
+  let u="";try{u=new URLSearchParams(location.search).get("cal")||"";if(u)localStorage.setItem("pw.cal",u);else u=localStorage.getItem("pw.cal")||"";}catch(e){}
+  return u||CONFIG.CAL_URL;
+}
+async function sync(){
+  const u=calURL();
+  if(!u)return syncICS();
+  try{
+    const r=await (await fetch(u)).json();
+    events=r.map(v=>({date:new Date(v.s),allDay:!!v.a,title:v.t||"(tanpa judul)"}));
+    $("sync").textContent="Tersinkron "+pad(new Date().getHours())+":"+pad(new Date().getMinutes());
+  }catch(e){$("sync").textContent="Gagal sinkron";}
+  drawCal();
+}
+async function syncICS(){
+  if(CONFIG.ICS_URL){
+    try{events=parseICS(await (await fetch(CONFIG.ICS_URL)).text());$("sync").textContent="Tersinkron "+pad(new Date().getHours())+":"+pad(new Date().getMinutes());}
+    catch(e){$("sync").textContent="Gagal sinkron";}
+  }
+  drawCal();
+}
+
+drawTodos();drawProg();jsub();render();sync();
+setInterval(sync,15*60*1000);setInterval(()=>{drawCal();drawProg();},60*1000);
+</script>
+</body>
+</html>
